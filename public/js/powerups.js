@@ -1,7 +1,8 @@
 // בונוסים ומלכודות: הגדרות, בחירה אקראית וציור הקפסולות.
 import { drawBitmap, shade } from './bricks.js';
 
-export const DROP_CHANCE = 0.18;
+// איזה חלק מהלבנות השבירות (רגילה/חזקה/משוריינת) יהיו לבנות הפתעה בכל שלב
+export const SURPRISE_RATIO = 0.16;
 export const CAP_W = 26;
 export const CAP_H = 13;
 
@@ -126,16 +127,20 @@ export function drawCapsule(ctx, type, x, y, time = 0) {
   const p = POWERUPS[type];
   x = Math.round(x); y = Math.round(y);
   const c = p.color;
-  // צורת גלולה
-  ctx.fillStyle = p.trap ? '#ff2d2d' : shade(c, -0.55);
+  // צורת גלולה עם קו מתאר כהה, הדגשת אור וצל
+  ctx.fillStyle = p.trap ? '#ff2d2d' : '#0a0a14';
   ctx.fillRect(x + 2, y, CAP_W - 4, CAP_H);
   ctx.fillRect(x, y + 2, CAP_W, CAP_H - 4);
   ctx.fillRect(x + 1, y + 1, CAP_W - 2, CAP_H - 2);
   ctx.fillStyle = c;
   ctx.fillRect(x + 2, y + 1, CAP_W - 4, CAP_H - 2);
   ctx.fillRect(x + 1, y + 2, CAP_W - 2, CAP_H - 4);
-  ctx.fillStyle = shade(c, 0.4);
+  ctx.fillStyle = shade(c, 0.55);
   ctx.fillRect(x + 3, y + 2, CAP_W - 6, 1);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x + 3, y + 2, 2, 1);
+  ctx.fillStyle = shade(c, -0.4);
+  ctx.fillRect(x + 3, y + CAP_H - 3, CAP_W - 6, 1);
   if (p.trap) {
     // פסי אזהרה מהבהבים
     const on = Math.floor(time * 6) % 2 === 0;
