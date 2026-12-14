@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // טבלת השיאים
+    match /scores/{scoreId} {
+      // כולם יכולים לקרוא את טבלת השיאים
+      allow read: if true;
+
+      // רק משתמש מחובר יכול להוסיף תוצאה, ורק של עצמו, עם נתונים תקינים
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'score', 'level', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'score', 'level', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 15
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 200000
+        && request.resource.data.level is int
+        && request.resource.data.level >= 1
+        && request.resource.data.level <= 6
+        && request.resource.data.createdAt == request.time;
+
+      // אין עריכה ואין מחיקה
+      allow update, delete: if false;
+    }
+
+    // כל השאר חסום
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
