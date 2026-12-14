@@ -21,9 +21,7 @@ const LASER_SPEED = 560;
 const LASER_INTERVAL = 0.35;
 const MAGNET_AUTO_RELEASE = 5;
 const MAX_BOUNCE = (70 * Math.PI) / 180;  // זווית מקסימלית מהאנך אחרי פגיעה במשטח
-const AIM_SWING = Math.PI / 4;             // נדנוד החץ: ±45°
-const AIM_LIMIT = (65 * Math.PI) / 180;
-const AIM_PERIOD = 2.2;
+const LAUNCH_LIMIT = (65 * Math.PI) / 180; // זווית שיגור מקסימלית מהאנך
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -150,7 +148,7 @@ export class Game {
     const b = {
       x: this.paddle.x, y: 0,
       dx: 0, dy: -1, speed: this.baseSpeed, r: BALL_R,
-      stuck: true, offset: 0, stuckT: 0, aimT: 0, dead: false, trail: [],
+      stuck: true, offset: 0, stuckT: 0, dead: false, trail: [],
     };
     this.placeStuckBall(b);
     return b;
@@ -170,7 +168,7 @@ export class Game {
     let any = false;
     for (const b of this.balls) {
       if (!b.stuck) continue;
-      const a = this.aimAngle(b);
+      const a = this.launchAngle(b);
       b.stuck = false;
       b.dx = Math.sin(a);
       b.dy = -Math.cos(a);
@@ -205,12 +203,12 @@ export class Game {
     b.y = g.cy - (g.R + b.r + 1) * Math.cos(t);
   }
 
-  // כיוון החץ: מתנדנד סביב הנורמל בנקודה שבה הכדור יושב
-  aimAngle(b) {
+  // כיוון השיגור: הנורמל (השיפוע) של הקשת בנקודה שבה הכדור יושב. במרכז = ישר למעלה
+  launchAngle(b) {
     const g = this.arc();
-    const normal = Math.asin(clamp((b.x - g.cx) / g.R, -1, 1));
-    return clamp(normal + Math.sin((b.aimT / AIM_PERIOD) * Math.PI * 2) * AIM_SWING, -AIM_LIMIT, AIM_LIMIT);
+    return clamp(Math.asin(clamp((b.x - g.cx) / g.R, -1, 1)), -LAUNCH_LIMIT, LAUNCH_LIMIT);
   }
+
 
   // ---------- לולאה ----------
 
@@ -272,7 +270,6 @@ export class Game {
 
   updateBall(b, dt) {
     if (b.stuck) {
-      b.aimT += dt;
       this.placeStuckBall(b);
       b.trail.length = 0;
       if (this.state === 'play') {
@@ -362,7 +359,6 @@ export class Game {
       b.stuck = true;
       b.offset = b.x - this.paddle.x;
       b.stuckT = 0;
-      b.aimT = 0;
     }
     sfx('paddle');
   }
@@ -703,7 +699,6 @@ export class Game {
     }
 
     this.drawPaddle(ctx);
-    for (const b of this.balls) if (!b.dead && b.stuck && this.state !== 'clear') this.drawAim(ctx, b);
     for (const b of this.balls) if (!b.dead) this.drawBall(ctx, b);
 
     for (const p of this.particles) {
@@ -760,36 +755,6 @@ export class Game {
         ctx.fillStyle = '#ffb3b3'; ctx.fillRect(ex + 2, ty - 9, 2, 3);
       }
     }
-  }
-
-  // חץ כיוון לפני שיגור
-  drawAim(ctx, b) {
-    const a = this.aimAngle(b);
-    const dx = Math.sin(a), dy = -Math.cos(a);
-    const blink = Math.floor(this.time * 4) % 2 === 0;
-    ctx.fillStyle = blink ? '#ffe14d' : '#fff6c2';
-    const len = 90;
-    for (let s = 12; s < len - 6; s += 7) {
-      ctx.fillRect(Math.round(b.x + dx * s) - 1, Math.round(b.y + dy * s) - 1, 3, 3);
-    }
-    // ראש חץ
-    const tx = b.x + dx * len, ty = b.y + dy * len;
-    const bx = b.x + dx * (len - 11), by = b.y + dy * (len - 11);
-    const px = -dy, py = dx;
-    ctx.beginPath();
-    ctx.moveTo(Math.round(tx), Math.round(ty));
-    ctx.lineTo(Math.round(bx + px * 7), Math.round(by + py * 7));
-    ctx.lineTo(Math.round(bx - px * 7), Math.round(by - py * 7));
-    ctx.closePath();
-    ctx.fillStyle = '#3a2a00';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(Math.round(tx - dx * 2), Math.round(ty - dy * 2));
-    ctx.lineTo(Math.round(bx + px * 5 + dx), Math.round(by + py * 5 + dy));
-    ctx.lineTo(Math.round(bx - px * 5 + dx), Math.round(by - py * 5 + dy));
-    ctx.closePath();
-    ctx.fillStyle = blink ? '#ffe14d' : '#fff6c2';
-    ctx.fill();
   }
 
   drawBall(ctx, b) {
