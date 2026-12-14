@@ -4,10 +4,10 @@
 // - מגע: גרירת אצבע בכל מקום מזיזה את המשטח (יחסית לתנועה), הקשה קצרה = פעולה.
 
 export class Input {
-  constructor(surface, canvas, logicalWidth) {
+  constructor(surface, canvas, getLogicalWidth) {
     this.surface = surface;
     this.canvas = canvas;
-    this.W = logicalWidth;
+    this.getW = getLogicalWidth; // הרוחב הלוגי של הלוח משתנה לפי המסך
     this.enabled = false;
     this.keys = { left: false, right: false };
     this.mouseX = null;      // מיקום הסמן ביחידות המשחק
@@ -28,7 +28,7 @@ export class Input {
 
   scale() {
     const r = this.canvas.getBoundingClientRect();
-    return { r, k: this.W / (r.width || 1) };
+    return { r, k: this.getW() / (r.width || 1) };
   }
 
   handleMove(e) {

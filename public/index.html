@@ -6,64 +6,88 @@
   <meta name="theme-color" content="#0b0d1f">
   <meta name="description" content="שובר לבנים – משחק רטרו בעברית עם טבלת שיאים">
   <title>שובר לבנים</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b0d1f'/%3E%3Crect x='1' y='2' width='6' height='3' fill='%23ff7ab6'/%3E%3Crect x='9' y='2' width='6' height='3' fill='%23ffe14d'/%3E%3Crect x='1' y='6' width='6' height='3' fill='%235ee07a'/%3E%3Crect x='7' y='10' width='2' height='2' fill='%23fff'/%3E%3Crect x='4' y='13' width='8' height='2' fill='%235ad1ff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b0d1f'/%3E%3Crect x='1' y='2' width='6' height='3' fill='%23ff4fa3'/%3E%3Crect x='9' y='2' width='6' height='3' fill='%23ffd21f'/%3E%3Crect x='1' y='6' width='6' height='3' fill='%2333e06a'/%3E%3Crect x='7' y='9' width='2' height='2' fill='%23fff'/%3E%3Cpath d='M3 15 Q8 10 13 15' stroke='%234fc8ff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- מסך פתיחה -->
+  <!-- מסך פתיחה: בטלפון עמודה אחת, במחשב שתי עמודות -->
   <section id="screen-start" class="screen active" aria-labelledby="title">
-    <div class="scroll">
-      <h1 id="title" class="logo"><span>שובר</span><span>לבנים</span></h1>
+    <div class="scroll start-grid">
+      <div class="col col-main">
+        <h1 id="title" class="logo"><span>שובר</span><span>לבנים</span></h1>
 
-      <form id="start-form" class="panel" novalidate>
-        <label for="nick">הכינוי שלך (2–15 תווים)</label>
-        <input id="nick" name="nick" type="text" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="למשל: אלופת הלבנים" required>
-        <p id="nick-error" class="error" role="alert" hidden></p>
-        <button id="btn-play" type="submit" class="btn primary">▶ מתחילים!</button>
-        <button id="btn-scores" type="button" class="btn">🏆 טבלת שיאים</button>
-      </form>
+        <form id="start-form" class="panel" novalidate>
+          <label for="nick">הכינוי שלך (2–15 תווים)</label>
+          <input id="nick" name="nick" type="text" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="למשל: אלופת הלבנים" required>
+          <p id="nick-error" class="error" role="alert" hidden></p>
+          <button id="btn-play" type="submit" class="btn primary">▶ מתחילים!</button>
+          <button id="btn-scores" type="button" class="btn phone-only">🏆 טבלת שיאים</button>
+        </form>
 
-      <section class="panel how">
-        <h2>איך משחקים?</h2>
-        <ul class="controls">
-          <li><b>במחשב:</b> מזיזים את העכבר, או משתמשים בחיצים ימינה ושמאלה (או A ו-D). לחיצה או רווח משגרים את הכדור. P עוצר.</li>
-          <li><b>בטלפון:</b> גוררים אצבע בכל מקום על המסך. הקשה משגרת את הכדור.</li>
-          <li>שוברים את כל הלבנים כדי לעבור שלב. יש <b>3 חיים</b> ו-<b>6 שלבים</b>.</li>
-          <li>תופסים קפסולות שנופלות עם המשטח. זהירות ממלכודות!</li>
-        </ul>
+        <section class="panel desktop-only" aria-labelledby="start-board-title">
+          <h3 id="start-board-title">🏆 10 הטובים</h3>
+          <ol id="board-start" class="board"></ol>
+        </section>
+      </div>
 
-        <h3>סוגי לבנים</h3>
-        <ul id="legend-bricks" class="legend"></ul>
+      <div class="col col-info">
+        <section class="panel how">
+          <h2>איך משחקים?</h2>
+          <ul class="controls">
+            <li><b>במחשב:</b> מזיזים את העכבר, או משתמשים בחיצים ימינה ושמאלה (או A ו-D). P עוצר.</li>
+            <li><b>בטלפון:</b> גוררים אצבע בכל מקום על המסך.</li>
+            <li><b>שיגור:</b> חץ צהוב מתנדנד מעל הכדור. לוחצים, מקישים או לוחצים רווח כשהחץ מכוון לאן שרוצים.</li>
+            <li><b>המשטח מעוגל:</b> פגיעה במרכז מקפיצה את הכדור למעלה, ופגיעה בקצוות שולחת אותו הצידה.</li>
+            <li>שוברים את כל הלבנים כדי לעבור שלב. יש <b>3 חיים</b> ו-<b>6 שלבים</b>.</li>
+          </ul>
 
-        <h3>בונוסים</h3>
-        <ul id="legend-powerups" class="legend"></ul>
+          <h3>סוגי לבנים</h3>
+          <ul id="legend-bricks" class="legend"></ul>
 
-        <h3>מלכודות</h3>
-        <ul id="legend-traps" class="legend"></ul>
-      </section>
+          <h3>בונוסים</h3>
+          <ul id="legend-powerups" class="legend"></ul>
 
-      <p class="privacy">🔒 נשמרים רק הכינוי והניקוד. אין איסוף של מידע אישי.</p>
+          <h3>מלכודות</h3>
+          <ul id="legend-traps" class="legend"></ul>
+        </section>
+
+        <p class="privacy">🔒 נשמרים רק הכינוי והניקוד. אין איסוף של מידע אישי.</p>
+      </div>
     </div>
   </section>
 
-  <!-- מסך המשחק -->
+  <!-- מסך המשחק: בטלפון שורת HUD + לוח, במחשב שלוש עמודות -->
   <section id="screen-game" class="screen" aria-label="משחק">
-    <header class="hud">
-      <div class="hud-stat"><span class="lbl">ניקוד</span><span id="hud-score" class="val">0</span></div>
-      <div class="hud-stat"><span class="lbl">שלב</span><span id="hud-level" class="val">1</span></div>
-      <div class="hud-stat"><span class="lbl">חיים</span><span id="hud-lives" class="val lives" aria-live="polite"></span></div>
-      <div class="hud-btns">
-        <button id="btn-mute" class="icon-btn" type="button" aria-label="השתקה">🔊</button>
-        <button id="btn-pause" class="icon-btn" type="button" aria-label="השהיה">⏸</button>
-      </div>
-    </header>
-    <div id="effects" class="effects" aria-label="בונוסים פעילים"></div>
+    <aside class="side side-stats">
+      <header class="hud">
+        <div class="hud-stat"><span class="lbl">ניקוד</span><span id="hud-score" class="val">0</span></div>
+        <div class="hud-stat"><span class="lbl">שלב</span><span id="hud-level" class="val">1</span></div>
+        <div class="hud-stat"><span class="lbl">חיים</span><span id="hud-lives" class="val lives" aria-live="polite"></span></div>
+        <div class="hud-btns">
+          <button id="btn-mute" class="icon-btn" type="button" aria-label="השתקה">🔊</button>
+          <button id="btn-pause" class="icon-btn" type="button" aria-label="השהיה">⏸</button>
+        </div>
+      </header>
+      <section class="side-block desktop-only">
+        <h3>בונוסים פעילים</h3>
+        <div id="effects-side" class="effects-side" aria-label="בונוסים פעילים"></div>
+        <p id="effects-empty" class="muted">אין כרגע</p>
+      </section>
+      <section class="side-block desktop-only keys-hint">
+        <h3>מקשים</h3>
+        <p><kbd>←</kbd> <kbd>→</kbd> או עכבר: הזזה</p>
+        <p><kbd>רווח</kbd> או לחיצה: שיגור</p>
+        <p><kbd>P</kbd>: הפסקה</p>
+      </section>
+    </aside>
+
     <div id="stage" class="stage">
       <div id="board-wrap" class="board-wrap">
         <canvas id="canvas" width="480" height="720"></canvas>
+        <div id="effects" class="effects phone-only" aria-label="בונוסים פעילים"></div>
         <div id="overlay" class="overlay" hidden>
           <div id="overlay-title" class="ov-title"></div>
           <div id="overlay-sub" class="ov-sub"></div>
@@ -71,6 +95,17 @@
         <div id="toast" class="toast" hidden></div>
       </div>
     </div>
+
+    <aside class="side side-info desktop-only">
+      <section class="side-block">
+        <h3>🏆 10 הטובים</h3>
+        <ol id="board-side" class="board compact"></ol>
+      </section>
+      <section class="side-block">
+        <h3>מה נופל מהלבנים?</h3>
+        <ul id="legend-mini" class="legend mini"></ul>
+      </section>
+    </aside>
   </section>
 
   <!-- תפריט השהיה -->
@@ -84,23 +119,27 @@
 
   <!-- סוף משחק -->
   <section id="screen-over" class="screen" aria-labelledby="over-title">
-    <div class="scroll">
-      <h2 id="over-title" class="big-title">המשחק נגמר</h2>
-      <div class="panel center">
-        <p class="final">ניקוד: <b id="over-score">0</b></p>
-        <p class="sub">הגעת לשלב <b id="over-level">1</b></p>
-        <p id="save-status" class="status"></p>
+    <div class="scroll over-grid">
+      <div class="col">
+        <h2 id="over-title" class="big-title">המשחק נגמר</h2>
+        <div class="panel center">
+          <p class="final">ניקוד: <b id="over-score">0</b></p>
+          <p class="sub">הגעת לשלב <b id="over-level">1</b></p>
+          <p id="save-status" class="status"></p>
+        </div>
+        <button id="btn-again" class="btn primary" type="button">🔁 עוד משחק</button>
+        <button id="btn-menu" class="btn" type="button">🏠 לתפריט</button>
       </div>
-      <div class="panel">
-        <h3>🏆 10 הטובים</h3>
-        <ol id="board-over" class="board"></ol>
+      <div class="col">
+        <div class="panel">
+          <h3>🏆 10 הטובים</h3>
+          <ol id="board-over" class="board"></ol>
+        </div>
       </div>
-      <button id="btn-again" class="btn primary" type="button">🔁 עוד משחק</button>
-      <button id="btn-menu" class="btn" type="button">🏠 לתפריט</button>
     </div>
   </section>
 
-  <!-- טבלת שיאים -->
+  <!-- טבלת שיאים (בטלפון) -->
   <section id="screen-board" class="screen" aria-labelledby="board-title">
     <div class="scroll">
       <h2 id="board-title" class="big-title">🏆 טבלת שיאים</h2>
