@@ -13,51 +13,68 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- מסך פתיחה: בטלפון עמודה אחת, במחשב שתי עמודות -->
+  <!-- מסך פתיחה: הכול נכנס בגובה החלון, בלי גלילה -->
   <section id="screen-start" class="screen active" aria-labelledby="title">
-    <div class="scroll start-grid">
+    <div class="fit start-grid">
       <div class="col col-main">
-        <h1 id="title" class="logo"><span>שובר</span><span>לבנים</span></h1>
+        <h1 id="title" class="logo"><span>שובר</span> <span>לבנים</span></h1>
 
         <form id="start-form" class="panel" novalidate>
           <label for="nick">הכינוי שלך (2–15 תווים)</label>
           <input id="nick" name="nick" type="text" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="למשל: אלופת הלבנים" required>
           <p id="nick-error" class="error" role="alert" hidden></p>
           <button id="btn-play" type="submit" class="btn primary">▶ מתחילים!</button>
-          <button id="btn-scores" type="button" class="btn phone-only">🏆 טבלת שיאים</button>
+          <div class="btn-row phone-only">
+            <button id="btn-scores" type="button" class="btn small">🏆 שיאים</button>
+            <button type="button" class="btn small btn-help">📖 הוראות</button>
+          </div>
         </form>
 
-        <section class="panel desktop-only" aria-labelledby="start-board-title">
+        <section class="panel board-panel desktop-only" aria-labelledby="start-board-title">
           <h3 id="start-board-title">🏆 10 הטובים</h3>
-          <ol id="board-start" class="board"></ol>
+          <ol id="board-start" class="board compact"></ol>
         </section>
       </div>
 
       <div class="col col-info">
         <section class="panel how">
           <h2>איך משחקים?</h2>
-          <ul class="controls">
-            <li><b>במחשב:</b> מזיזים את העכבר, או משתמשים בחיצים ימינה ושמאלה (או A ו-D). P עוצר.</li>
-            <li><b>בטלפון:</b> גוררים אצבע בכל מקום על המסך.</li>
-            <li><b>שיגור:</b> חץ צהוב מתנדנד מעל הכדור. לוחצים, מקישים או לוחצים רווח כשהחץ מכוון לאן שרוצים.</li>
-            <li><b>המשטח מעוגל:</b> פגיעה במרכז מקפיצה את הכדור למעלה, ופגיעה בקצוות שולחת אותו הצידה.</li>
-            <li>שוברים את כל הלבנים כדי לעבור שלב. יש <b>3 חיים</b> ו-<b>6 שלבים</b>.</li>
+          <ul class="controls desktop-only">
+            <li><b>הזזה:</b> עכבר או חיצים ← → (בטלפון: גוררים אצבע). <b>P</b> עוצר.</li>
+            <li><b>שיגור:</b> לחיצה, רווח או הקשה. הכדור עף לפי השיפוע של המשטח בנקודה שבה הוא יושב.</li>
+            <li><b>המשטח מעוגל:</b> במרכז הכדור עולה ישר, ובקצוות הוא עף הצידה.</li>
           </ul>
-
-          <h3>סוגי לבנים</h3>
-          <ul id="legend-bricks" class="legend"></ul>
-
-          <h3>בונוסים</h3>
-          <ul id="legend-powerups" class="legend"></ul>
-
-          <h3>מלכודות</h3>
-          <ul id="legend-traps" class="legend"></ul>
+          <ul id="legend-grid" class="legend-grid"></ul>
+          <button type="button" class="link-btn btn-help desktop-only">📖 הוראות מלאות ופירוט הבונוסים</button>
         </section>
-
         <p class="privacy">🔒 נשמרים רק הכינוי והניקוד. אין איסוף של מידע אישי.</p>
       </div>
     </div>
   </section>
+
+  <!-- הוראות מלאות (חלון עם לשוניות, בלי גלילה) -->
+  <div id="help-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="panel help-panel">
+      <h2 id="help-title">📖 הוראות</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="help-controls" role="tab">שליטה</button>
+        <button type="button" class="tab" data-tab="help-bricks" role="tab">לבנים</button>
+        <button type="button" class="tab" data-tab="help-powerups" role="tab">בונוסים</button>
+      </div>
+      <div id="help-controls" class="tab-pane">
+        <ul class="controls">
+          <li><b>במחשב:</b> מזיזים את העכבר, או משתמשים בחיצים ימינה ושמאלה (או A ו-D). P עוצר.</li>
+          <li><b>בטלפון:</b> גוררים אצבע בכל מקום על המסך.</li>
+          <li><b>שיגור:</b> לוחצים, מקישים או לוחצים רווח. הכדור עף לפי השיפוע של הקשת בנקודה שבה הוא יושב: במרכז ישר למעלה, וקרוב לקצה באלכסון.</li>
+          <li><b>המשטח מעוגל:</b> פגיעה במרכז מקפיצה את הכדור למעלה, ופגיעה בקצוות שולחת אותו הצידה.</li>
+          <li>שוברים את כל הלבנים כדי לעבור שלב. יש <b>3 חיים</b> ו-<b>6 שלבים</b>.</li>
+        </ul>
+      </div>
+      <div id="help-bricks" class="tab-pane" hidden><ul id="legend-bricks" class="legend"></ul></div>
+      <div id="help-powerups" class="tab-pane" hidden><ul id="legend-powerups" class="legend"></ul></div>
+      <button id="btn-help-close" type="button" class="btn primary">סגירה</button>
+    </div>
+  </div>
 
   <!-- מסך המשחק: בטלפון שורת HUD + לוח, במחשב שלוש עמודות -->
   <section id="screen-game" class="screen" aria-label="משחק">
@@ -79,7 +96,7 @@
       <section class="side-block desktop-only keys-hint">
         <h3>מקשים</h3>
         <p><kbd>←</kbd> <kbd>→</kbd> או עכבר: הזזה</p>
-        <p><kbd>רווח</kbd> או לחיצה: שיגור</p>
+        <p><kbd>רווח</kbd> או לחיצה: שיגור (לפי שיפוע המשטח)</p>
         <p><kbd>P</kbd>: הפסקה</p>
       </section>
     </aside>
@@ -103,7 +120,7 @@
       </section>
       <section class="side-block">
         <h3>מה נופל מהלבנים?</h3>
-        <ul id="legend-mini" class="legend mini"></ul>
+        <ul id="legend-mini" class="legend-grid mini"></ul>
       </section>
     </aside>
   </section>
@@ -119,7 +136,7 @@
 
   <!-- סוף משחק -->
   <section id="screen-over" class="screen" aria-labelledby="over-title">
-    <div class="scroll over-grid">
+    <div class="fit over-grid">
       <div class="col">
         <h2 id="over-title" class="big-title">המשחק נגמר</h2>
         <div class="panel center">
@@ -131,9 +148,9 @@
         <button id="btn-menu" class="btn" type="button">🏠 לתפריט</button>
       </div>
       <div class="col">
-        <div class="panel">
+        <div class="panel board-panel">
           <h3>🏆 10 הטובים</h3>
-          <ol id="board-over" class="board"></ol>
+          <ol id="board-over" class="board compact"></ol>
         </div>
       </div>
     </div>
@@ -141,7 +158,7 @@
 
   <!-- טבלת שיאים (בטלפון) -->
   <section id="screen-board" class="screen" aria-labelledby="board-title">
-    <div class="scroll">
+    <div class="fit">
       <h2 id="board-title" class="big-title">🏆 טבלת שיאים</h2>
       <div class="panel">
         <ol id="board-main" class="board"></ol>

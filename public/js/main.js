@@ -56,24 +56,51 @@ function capsuleCanvas(key, scale) {
   return c;
 }
 
+// פריט ברשת קומפקטית: ציור + שם קצר (התיאור ב-title)
+function gridItem(canvas, title, desc, trap) {
+  const li = document.createElement('li');
+  if (trap) li.className = 'trap';
+  li.title = desc ? `${title}: ${desc}` : title;
+  const name = document.createElement('span');
+  name.textContent = (trap ? '⚠ ' : '') + title;
+  li.append(canvas, name);
+  return li;
+}
+
 function buildLegend() {
-  const bricks = $('#legend-bricks');
+  const full = $('#legend-bricks');
+  const grid = $('#legend-grid');
+  const mini = $('#legend-mini');
   for (const [ch, t] of Object.entries(BRICK_TYPES)) {
-    // לבנים עם כמה מצבים: מציגים את כל המצבים (הסדקים גדלים)
+    // בחלון ההוראות: כל המצבים (הסדקים גדלים)
     const hps = t.id === 'strong' ? [2, 1] : t.id === 'armored' ? [3, 2, 1] : [null];
     const scale = hps.length === 3 ? 1 : hps.length === 2 ? 1.45 : 2;
-    bricks.append(legendItem(hps.map((hp) => brickCanvas(ch, hp, false, scale)), t.name, t.desc));
+    full.append(legendItem(hps.map((hp) => brickCanvas(ch, hp, false, scale)), t.name, t.desc));
+    grid.append(gridItem(brickCanvas(ch, hps[hps.length > 1 ? 1 : 0], false, 1.2), t.name, t.desc));
   }
-  bricks.append(legendItem([brickCanvas('n', null, true, 2)], SURPRISE_INFO.name, SURPRISE_INFO.desc));
-
-  const mini = $('#legend-mini');
-  mini.append(legendItem([brickCanvas('n', null, true, 1.2)], SURPRISE_INFO.name, 'שוברים אותה ותופסים את הקפסולה'));
+  full.append(legendItem([brickCanvas('n', null, true, 2)], SURPRISE_INFO.name, SURPRISE_INFO.desc));
+  grid.append(gridItem(brickCanvas('n', null, true, 1.2), 'הפתעה', SURPRISE_INFO.desc));
+  mini.append(gridItem(brickCanvas('n', null, true, 1.1), 'הפתעה', SURPRISE_INFO.desc));
   for (const [key, p] of Object.entries(POWERUPS)) {
     const dur = p.duration ? ` (${p.duration} שניות)` : '';
-    $(p.trap ? '#legend-traps' : '#legend-powerups').append(legendItem([capsuleCanvas(key, 2.5)], p.name, p.desc + dur));
-    mini.append(legendItem([capsuleCanvas(key, 1.8)], p.name, p.trap ? 'מלכודת!' : ''));
+    $('#legend-powerups').append(legendItem([capsuleCanvas(key, 2)], (p.trap ? '⚠ ' : '') + p.name, p.desc + dur));
+    grid.append(gridItem(capsuleCanvas(key, 1.8), p.name, p.desc + dur, p.trap));
+    mini.append(gridItem(capsuleCanvas(key, 1.6), p.name, p.desc + dur, p.trap));
   }
 }
+
+// ---------- חלון הוראות ----------
+const helpModal = $('#help-modal');
+document.querySelectorAll('.btn-help').forEach((b) => b.addEventListener('click', () => {
+  helpModal.hidden = false;
+  $('#btn-help-close').focus();
+}));
+$('#btn-help-close').addEventListener('click', () => { helpModal.hidden = true; });
+helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.hidden = true; });
+document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
+  document.querySelectorAll('.tab-pane').forEach((p) => { p.hidden = p.id !== tab.dataset.tab; });
+}));
 
 function textBlock(title, desc) {
   const span = document.createElement('span');
@@ -132,7 +159,7 @@ function onOverlay(title, sub) {
   if (!title) { overlay.hidden = true; return; }
   $('#overlay-title').textContent = title;
   $('#overlay-sub').textContent = sub === 'start'
-    ? (isTouch ? 'הקישו על המסך כשהחץ מכוון' : 'לחצו או הקישו רווח כשהחץ מכוון')
+    ? (isTouch ? 'הקישו על המסך כדי לשגר' : 'לחצו או הקישו רווח כדי לשגר')
     : (sub || '');
   overlay.hidden = false;
 }
