@@ -1,8 +1,8 @@
-// נקודת הכניסה: ניהול מסכים, HUD, טבלת שיאים וחיבור בין המשחק ל-Firebase.
-import { Game, W, H } from './game.js';
+// נקודת הכניסה: ניהול מסכים, פריסה (מחשב/טלפון), HUD, טבלת שיאים וחיבור ל-Firebase.
+import { Game } from './game.js';
 import { Input } from './input.js';
 import * as audio from './audio.js';
-import { BRICK_TYPES, drawBrickPreview } from './bricks.js';
+import { BRICK_TYPES, SURPRISE_INFO, drawBrickPreview } from './bricks.js';
 import { POWERUPS, CAP_W, CAP_H, drawCapsulePreview, drawIconPreview } from './powerups.js';
 import * as fb from './firebase.js';
 
@@ -12,12 +12,18 @@ const NICK_KEY = 'bb-nick';
 const NICK_RE = /^[\p{L}\p{N} _.\-]{2,15}$/u;
 const params = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer: coarse)').matches;
+// חייב להתאים ל-media query של המחשב ב-style.css
+const desktopMQ = matchMedia('(min-width: 900px) and (orientation: landscape)');
+const isDesktop = () => desktopMQ.matches;
 
 // ---------- מסכים ----------
 const screens = ['screen-start', 'screen-game', 'screen-over', 'screen-board'];
+let current = 'screen-start';
 function show(id) {
+  current = id;
   for (const s of screens) $('#' + s).classList.toggle('active', s === id);
   if (id === 'screen-game') fitCanvas();
+  if (id === 'screen-start' && isDesktop()) loadBoard($('#board-start'));
 }
 
 // ---------- מקרא בהוראות ----------
@@ -29,31 +35,43 @@ function scaledCanvas(w, h, scale) {
   return c;
 }
 
+function legendItem(canvases, title, desc) {
+  const li = document.createElement('li');
+  const pics = document.createElement('span');
+  pics.className = 'pics';
+  pics.append(...canvases);
+  li.append(pics, textBlock(title, desc));
+  return li;
+}
+
+function brickCanvas(ch, hp, surprise, scale) {
+  const c = scaledCanvas(42, 22, scale);
+  drawBrickPreview(c, ch, hp, surprise);
+  return c;
+}
+
+function capsuleCanvas(key, scale) {
+  const c = scaledCanvas(CAP_W + 2, CAP_H + 2, scale);
+  drawCapsulePreview(c, key);
+  return c;
+}
+
 function buildLegend() {
   const bricks = $('#legend-bricks');
   for (const [ch, t] of Object.entries(BRICK_TYPES)) {
-    const li = document.createElement('li');
-    const pics = document.createElement('span');
-    pics.className = 'pics';
-    const hps = t.id === 'strong' ? [2, 1] : [null];
-    for (const hp of hps) {
-      const c = scaledCanvas(38, 20, hps.length > 1 ? 1.3 : 2);
-      drawBrickPreview(c, ch, hp);
-      pics.append(c);
-    }
-    li.append(pics, textBlock(t.name, t.desc));
-    bricks.append(li);
+    // לבנים עם כמה מצבים: מציגים את כל המצבים (הסדקים גדלים)
+    const hps = t.id === 'strong' ? [2, 1] : t.id === 'armored' ? [3, 2, 1] : [null];
+    const scale = hps.length === 3 ? 1 : hps.length === 2 ? 1.45 : 2;
+    bricks.append(legendItem(hps.map((hp) => brickCanvas(ch, hp, false, scale)), t.name, t.desc));
   }
+  bricks.append(legendItem([brickCanvas('n', null, true, 2)], SURPRISE_INFO.name, SURPRISE_INFO.desc));
+
+  const mini = $('#legend-mini');
+  mini.append(legendItem([brickCanvas('n', null, true, 1.2)], SURPRISE_INFO.name, 'שוברים אותה ותופסים את הקפסולה'));
   for (const [key, p] of Object.entries(POWERUPS)) {
-    const li = document.createElement('li');
-    const pics = document.createElement('span');
-    pics.className = 'pics';
-    const c = scaledCanvas(CAP_W + 2, CAP_H + 2, 2.5);
-    drawCapsulePreview(c, key);
-    pics.append(c);
     const dur = p.duration ? ` (${p.duration} שניות)` : '';
-    li.append(pics, textBlock(p.name, p.desc + dur));
-    $(p.trap ? '#legend-traps' : '#legend-powerups').append(li);
+    $(p.trap ? '#legend-traps' : '#legend-powerups').append(legendItem([capsuleCanvas(key, 2.5)], p.name, p.desc + dur));
+    mini.append(legendItem([capsuleCanvas(key, 1.8)], p.name, p.trap ? 'מלכודת!' : ''));
   }
 }
 
@@ -61,31 +79,46 @@ function textBlock(title, desc) {
   const span = document.createElement('span');
   const b = document.createElement('b');
   b.textContent = title;
-  const s = document.createElement('small');
-  s.textContent = desc;
-  span.append(b, s);
+  span.append(b);
+  if (desc) {
+    const s = document.createElement('small');
+    s.textContent = desc;
+    span.append(s);
+  }
   return span;
 }
 
-// ---------- התאמת גודל הלוח למסך ----------
+// ---------- גודל הלוח לפי המסך ----------
 const canvas = $('#canvas');
 const stage = $('#stage');
-function fitCanvas() {
+const BORDER = 6;
+
+// הגודל הלוגי של הלוח לשלב הבא: ממלא את השטח הפנוי בלי פסים ריקים
+function pickBoardSize() {
   const r = stage.getBoundingClientRect();
-  const border = 6;
-  const scale = Math.max(0.3, Math.min((r.width - border - 4) / W, (r.height - border - 4) / H));
-  canvas.style.width = Math.floor(W * scale) + 'px';
-  canvas.style.height = Math.floor(H * scale) + 'px';
+  const aw = Math.max(200, r.width - BORDER - 8);
+  const ah = Math.max(200, r.height - BORDER - 8);
+  if (isDesktop()) {
+    const h = 720;
+    return { w: Math.max(480, Math.min(960, Math.round((h * aw) / ah))), h };
+  }
+  const w = 480;
+  return { w, h: Math.max(640, Math.min(960, Math.round((w * ah) / aw))) };
 }
-window.addEventListener('resize', fitCanvas);
-new ResizeObserver(fitCanvas).observe(stage);
+
+function fitCanvas() {
+  if (!game) return;
+  const r = stage.getBoundingClientRect();
+  const scale = Math.max(0.2, Math.min((r.width - BORDER - 8) / game.W, (r.height - BORDER - 8) / game.H));
+  canvas.style.width = Math.floor(game.W * scale) + 'px';
+  canvas.style.height = Math.floor(game.H * scale) + 'px';
+}
 
 // ---------- HUD ----------
 const hudScore = $('#hud-score');
 const hudLevel = $('#hud-level');
 const hudLives = $('#hud-lives');
 const overlay = $('#overlay');
-const effectsEl = $('#effects');
 const fxEls = new Map();
 
 function onHud({ score, lives, level }) {
@@ -99,7 +132,7 @@ function onOverlay(title, sub) {
   if (!title) { overlay.hidden = true; return; }
   $('#overlay-title').textContent = title;
   $('#overlay-sub').textContent = sub === 'start'
-    ? (isTouch ? 'הקישו על המסך כדי לשגר' : 'לחצו או הקישו רווח כדי לשגר')
+    ? (isTouch ? 'הקישו על המסך כשהחץ מכוון' : 'לחצו או הקישו רווח כשהחץ מכוון')
     : (sub || '');
   overlay.hidden = false;
 }
@@ -116,8 +149,16 @@ function onToast(text, color) {
   toastTimer = setTimeout(() => { t.hidden = true; }, 1200);
 }
 
-// טיימרים של בונוסים זמניים
+// טיימרים של בונוסים זמניים: בטלפון מעל הלוח, במחשב בעמודת הצד
+let fxContainer = null;
+function resetEffects() {
+  fxEls.forEach((el) => el.remove());
+  fxEls.clear();
+  fxContainer = isDesktop() ? $('#effects-side') : $('#effects');
+}
+
 function onEffects(effects) {
+  if (!fxContainer) resetEffects();
   for (const [key, el] of fxEls) {
     if (!effects[key]) { el.remove(); fxEls.delete(key); }
   }
@@ -138,11 +179,14 @@ function onEffects(effects) {
       drawIconPreview(c, key);
       core.append(c);
       ring.append(core);
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = p.name;
       const sec = document.createElement('span');
       sec.className = 'sec';
-      el.append(ring, sec);
+      el.append(ring, name, sec);
       el.setAttribute('aria-label', p.name);
-      effectsEl.append(el);
+      fxContainer.append(el);
       fxEls.set(key, el);
     }
     const pct = Math.max(0, e.left / e.duration) * 100;
@@ -152,20 +196,33 @@ function onEffects(effects) {
     if (sec.textContent !== String(s)) sec.textContent = s;
     el.classList.toggle('ending', e.left < 3);
   }
+  $('#effects-empty').hidden = fxEls.size > 0;
 }
 
 // ---------- המשחק ----------
-const input = new Input($('#screen-game'), canvas, W);
-const game = new Game(canvas, input, { onHud, onOverlay, onToast, onEffects, onGameOver });
+let game = null;
+const input = new Input($('#screen-game'), canvas, () => game.W);
+game = new Game(canvas, input, {
+  onHud, onOverlay, onToast, onEffects, onGameOver,
+  getBoardSize: () => { const s = pickBoardSize(); requestAnimationFrame(fitCanvas); return s; },
+});
 game.debug = params.has('debug');
 let nickname = '';
 
+window.addEventListener('resize', fitCanvas);
+new ResizeObserver(fitCanvas).observe(stage);
+desktopMQ.addEventListener('change', () => {
+  resetEffects();
+  if (current === 'screen-start' && isDesktop()) loadBoard($('#board-start'));
+});
+
 function startGame() {
   show('screen-game');
-  fxEls.forEach((el) => el.remove());
-  fxEls.clear();
+  resetEffects();
   input.enabled = true;
   game.start();
+  fitCanvas();
+  if (isDesktop()) loadBoard($('#board-side'));
 }
 
 // ---------- השהיה ----------
@@ -307,3 +364,4 @@ if (game.debug) {
 }
 
 buildLegend();
+if (isDesktop()) loadBoard($('#board-start'));
