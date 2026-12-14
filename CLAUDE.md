@@ -31,15 +31,19 @@
 ```bash
 npx serve public
 ```
-ואז לפתוח את http://localhost:3000. מצב דיבאג: `?debug=1` (מקש N מדלג שלב, מקש B מפיל בונוס אקראי).
+ואז לפתוח את http://localhost:3000. מצב דיבאג: `?debug=1` (מקש N מדלג שלב, מקש B מפיל בונוס אקראי, `window.__game` זמין בקונסול).
 
 ## בדיקת כללי אבטחה
+דורש Java 21+.
 ```bash
-npx firebase-tools emulators:exec --only firestore "node tests/rules.test.mjs"
+npm install
+npm run test:rules
 ```
+הבדיקות ב-`tests/rules.test.mjs` רצות גם ב-GitHub Actions בכל push. כל שינוי ב-`firestore.rules` מחייב עדכון של הבדיקות.
+`package.json` משמש רק לכלי פיתוח (בדיקות ופריסה). האתר עצמו לא תלוי ב-npm.
 
 ## פריסה
-Push ל-`main` מפעיל את `.github/workflows/deploy.yml`, שמריץ `firebase deploy --only hosting,firestore:rules`.
+Push ל-`main` מפעיל את `.github/workflows/deploy.yml`: קודם בדיקות, ואז `firebase deploy --only hosting,firestore:rules` עם מפתח מהסוד `FIREBASE_SERVICE_ACCOUNT`.
 
 ## Commits
 Commits קטנים ותיאוריים לפי שלבי עבודה.
